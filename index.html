@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Studio Hub</title>
+<meta name="description" content="Studio Hub is a private shared workspace for a small group of friends: sticky-note board, task lists, idea board, shared calendar with member availability and overlapping free time, and countdowns. Thai interface, mobile-first for iPad and phone, soft pastel creative-studio look. Similar to Notion, Trello and Google Calendar combined.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#fbf8f1;--card:#fff;--ink:#2d2a26;--mu:#8a8378;--ln:#ece6d8;--ac:#7a6ff0;--y:#fff1a8;--l:#e4dcff;--b:#d4e6ff;--g:#d6efd0;--p:#ffd9e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1b19;--card:#27251f;--ink:#f0ebe0;--mu:#a39c8c;--ln:#3a362d;--y:#5c5424;--l:#473f75;--b:#2f4561;--g:#375235;--p:#66404b}}
+:root[data-theme=dark]{--bg:#1c1b19;--card:#27251f;--ink:#f0ebe0;--mu:#a39c8c;--ln:#3a362d;--y:#5c5424;--l:#473f75;--b:#2f4561;--g:#375235;--p:#66404b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans Thai Looped','Noto Sans Thai',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+#main{max-width:940px;margin:auto;padding:16px 16px 110px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;min-height:52px;border-radius:14px;font-size:12px;color:var(--mu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button span{font-size:20px}
+nav button.on{background:var(--l);color:var(--ink);font-weight:600}
+@media(min-width:820px){nav{top:0;right:auto;width:92px;flex-direction:column;justify-content:flex-start;gap:6px;padding:calc(14px + env(safe-area-inset-top,0px)) 8px;border-top:0;border-right:1px solid var(--ln)}#main{margin-left:104px;padding-bottom:40px}}
+h1{font-size:24px;margin:4px 0}h2{font-size:18px;margin:0}h3{margin:0 0 8px}
+.sub{color:var(--mu);margin:0 0 14px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 10px}
+.add{min-height:44px;padding:0 16px;border-radius:22px;background:var(--ac);color:#fff;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;background:var(--card);border:1px solid var(--ln)}
+.card{background:var(--card);border-radius:18px;box-shadow:0 2px 10px #0000000f;padding:14px}
+.row{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;margin-bottom:8px;background:var(--card);border-radius:14px;box-shadow:0 1px 6px #0000000d}
+.row .t{flex:1;min-width:0;text-align:left}.row small{color:var(--mu);display:block}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--ac);flex:none;color:#fff}
+.ck.on{background:var(--ac)}.done .t b{text-decoration:line-through;color:var(--mu)}
+.cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cd{background:var(--b);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.cd span{font-size:22px;font-weight:700}
+.nb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.n{border-radius:6px 6px 18px 6px;padding:12px;min-height:120px;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:2px 4px 10px #00000018;white-space:pre-wrap;word-break:break-word}
+.n[data-c=y]{background:var(--y)}.n[data-c=l]{background:var(--l)}.n[data-c=b]{background:var(--b)}.n[data-c=g]{background:var(--g)}.n[data-c=p]{background:var(--p)}
+.n small{margin-top:auto;display:flex;align-items:center;gap:6px;color:var(--mu)}
+.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:10px;background:#0000001a}
+.ms{columns:2 150px;column-gap:12px}
+.ms .i{break-inside:avoid;margin-bottom:12px;display:block;width:100%;text-align:left;padding:0;overflow:hidden}
+.ms .i img{width:100%;display:block}.ms .i div{padding:10px 12px}
+.av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:700;color:#333;flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal b{font-size:13px;color:var(--mu)}.cal i{display:block}
+.d{min-height:52px;border-radius:12px;background:var(--card);border:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.d.td{border-color:var(--ac);font-weight:700}.d.sel{background:var(--l)}
+.d s{display:flex;gap:3px;height:6px;text-decoration:none}
+u{width:6px;height:6px;border-radius:50%;display:block}u.e{background:#4a90e2}u.t{background:#4caf6a}u.a{background:#e5645a}
+.cn{display:flex;align-items:center;justify-content:space-between}
+.cn button{width:44px;height:44px;border-radius:50%;background:var(--card);font-size:20px}
+.pill{font-size:12px;padding:1px 8px;border-radius:10px;background:var(--g)}
+.hi{background:var(--p)}
+.sh{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sh .c{background:var(--card);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:820px){.sh{align-items:center}.sh .c{border-radius:24px}}
+label{display:block;margin-bottom:10px;font-size:14px;color:var(--mu)}
+label input:not([type=checkbox]),label select,label textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);font-size:16px}
+label input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-left:8px}
+.r{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.r button{min-height:46px;padding:0 18px;border-radius:23px;font-weight:600}
+.pr{background:var(--ac);color:#fff}.gh{background:var(--bg)}.dg{background:var(--p);margin-right:auto}
+.em{text-align:center;color:var(--mu);padding:22px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="main"><p class="em">กำลังโหลด…</p></div>
+<nav>
+<button data-a="tab" data-id="home"><span>🏠</span>หน้าแรก</button>
+<button data-a="tab" data-id="board"><span>📌</span>บอร์ด</button>
+<button data-a="tab" data-id="cal"><span>📅</span>ปฏิทิน</button>
+<button data-a="tab" data-id="tasks"><span>✅</span>งาน</button>
+<button data-a="tab" data-id="ideas"><span>💡</span>ไอเดีย</button>
+<button data-a="tab" data-id="profile"><span>👤</span>โปรไฟล์</button>
+</nav>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+// ===== ใส่ค่าจาก Supabase ตรงนี้ =====
+const SUPABASE_URL='YOUR_SUPABASE_URL',SUPABASE_KEY='YOUR_SUPABASE_ANON_KEY';
+const $=s=>document.querySelector(s),TZ='Asia/Bangkok';
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.toLocaleDateString('sv-SE',{timeZone:TZ}),today=()=>ymd(new Date());
+const fd=d=>d?new Date(d+'T00:00:00+07:00').toLocaleDateString('th-TH',{timeZone:TZ,day:'numeric',month:'short'}):'';
+const ft=t=>new Date(t).toLocaleString('th-TH',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let sb,me=+localStorage.getItem('hub_me')||0,owner=false,names={},tab='home',cur=today().slice(0,7),sel=today(),late=false;
+const D={notes:[],tasks:[],ideas:[],events:[],avail:[],cds:[],profiles:[]},loaded=new Set();
+const PF=i=>D.profiles.find(p=>p.id==i),nm=i=>PF(i)?.name||names[i]||'เพื่อน';
+const av=i=>{let h=0;for(const c of i||'')h=(h*31+c.charCodeAt(0))%360;return `<span class="av" style="background:hsl(${h} 60% 72%)" title="${E(nm(i))}">${E(PF(i)?.emoji||[...nm(i)][0]||'?')}</span>`};
+const mem=()=>[...new Set([me,...Object.values(D).flat().map(x=>x.by),...D.profiles.map(p=>p.id)].filter(Boolean))];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)};
+const add=async(c,o)=>{const {error}=await sb.from('items').insert({kind:c,by:me,data:o});if(error)throw error;await loadAll()};
+const upd=async(c,id,o)=>{const k=D[c].find(x=>x.id==id);const {error}=await sb.from('items').update({data:{...k._d,...o},updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;await loadAll()};
+const del=async(c,id)=>{const {error}=await sb.from('items').delete().eq('id',id);if(error)throw error;await loadAll()};
+const emp=m=>`<div class="em">${m}</div>`;
+const sec=(t,b,c,d)=>`<div class="hd"><h2>${t}</h2>${c?`<button class="add" data-a="new" data-c="${c}" ${d||''}>＋ เพิ่ม</button>`:''}</div>${b}`;
+
+const PR=[['l','ต่ำ'],['m','กลาง'],['h','สูง']];
+const T={
+ notes:['โน้ต',[['text','ข้อความ','area'],['color','สี','sel',[['y','เหลือง'],['l','ม่วง'],['b','ฟ้า'],['g','เขียว'],['p','ชมพู']]],['tag','แท็ก (ไม่บังคับ)','text'],['pin','ปักหมุด','chk']],{color:'y'}],
+ tasks:['งาน',()=>[['title','ชื่องาน','text'],['desc','รายละเอียด','area'],['due','กำหนดส่ง','date'],['priority','ความสำคัญ','sel',PR],['status','สถานะ','sel',[['todo','ต้องทำ'],['doing','กำลังทำ'],['done','เสร็จแล้ว']]],['owner','ผู้รับผิดชอบ','sel',mem().map(i=>[i,nm(i)])]],{status:'todo',priority:'m'}],
+ ideas:['ไอเดีย',[['title','หัวข้อ','text'],['desc','รายละเอียด','area'],['img','ลิงก์รูปภาพ (https://…)','url'],['tag','แท็ก / หมวดหมู่','text'],['pin','ปักหมุด','chk']],{}],
+ events:['กิจกรรม',[['title','ชื่อกิจกรรม','text'],['date','วันที่','date'],['start','เริ่ม','time'],['end','สิ้นสุด','time'],['place','สถานที่','text'],['desc','รายละเอียด','area']],{}],
+ avail:['ช่วงที่ไม่ว่าง',[['date','วันที่','date'],['allDay','ไม่ว่างทั้งวัน','chk'],['start','เริ่ม','time'],['end','สิ้นสุด','time'],['note','เหตุผล / โน้ต','text']],{}],
+ profile:['โปรไฟล์',[['name','ชื่อที่ใช้','text'],['emoji','อีโมจิอวาตาร์','text'],['bio','แนะนำตัวสั้น ๆ','area']],{}],
+ cds:['นับถอยหลัง',[['title','ชื่อ','text'],['date','วันที่','date'],['time','เวลา','time']],{time:'09:00'}]
+};
+
+function sheet(t,f,v,save,rm){
+ const s=document.createElement('div');s.className='sh';
+ const fl=([n,l,ty,o])=>`<label>${l}${ty=='area'?`<textarea name="${n}" rows="4">${E(v[n])}</textarea>`:ty=='sel'?`<select name="${n}">${o.map(([k,x])=>`<option value="${E(k)}" ${v[n]==k?'selected':''}>${E(x)}</option>`).join('')}</select>`:ty=='chk'?`<input type="checkbox" name="${n}" ${v[n]?'checked':''}>`:`<input name="${n}" type="${ty}" value="${E(v[n])}">`}</label>`;
+ s.innerHTML=`<form class="c"><h3>${t}</h3>${f.map(fl).join('')}<div class="r">${rm?'<button type="button" class="dg">ลบ</button>':''}<button type="button" class="gh">ยกเลิก</button><button class="pr">บันทึก</button></div></form>`;
+ const fm=s.firstChild;
+ s.onclick=e=>{if(e.target==s)s.remove()};
+ fm.querySelector('.gh').onclick=()=>s.remove();
+ fm.querySelectorAll('textarea').forEach(a=>a.oninput=()=>{a.style.height='auto';a.style.height=a.scrollHeight+'px'});
+ fm.onsubmit=async e=>{e.preventDefault();const o={};f.forEach(([n,,ty])=>{const el=fm.elements[n];o[n]=ty=='chk'?el.checked:el.value.trim()});
+  if(!o[f[0][0]])return toast('กรุณากรอกข้อมูลที่จำเป็น');
+  if(o.img&&!/^https:\/\//.test(o.img))return toast('ลิงก์รูปต้องขึ้นต้นด้วย https://');
+  try{await save(o);s.remove();toast('บันทึกแล้ว')}catch(x){toast('บันทึกไม่สำเร็จ: '+(x.message||x))}};
+ const d=fm.querySelector('.dg');
+ if(d)d.onclick=async()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent='แตะอีกครั้งเพื่อยืนยันลบ';return}try{await rm();s.remove();toast('ลบแล้ว')}catch(x){toast('ลบไม่สำเร็จ')}};
+ document.body.append(s);
+}
+function crud(c,id,def){
+ const [n,F,d]=T[c],f=typeof F=='function'?F():F,v=id?D[c].find(x=>x.id==id):{...d,...def};
+ if(!v)return;if(c=='tasks'&&!id)v.owner=me;
+ if(id&&v.by!=me&&!owner&&c!='tasks')return toast('แก้ไขได้เฉพาะเจ้าของรายการหรือแอดมิน');
+ sheet((id?'แก้ไข':'เพิ่ม')+n,f,v,o=>id?upd(c,id,o):add(c,o),id&&(v.by==me||owner)?()=>del(c,id):null);
+}
+
+function cdv(c){const ms=new Date(c.date+'T'+(c.time||'00:00')+':00+07:00')-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
+ return `<button class="cd" data-a="edit" data-c="cds" data-id="${c.id}"><b>${E(c.title)}</b><span>${ms<0?'ผ่านไปแล้ว':d>0?d+' วัน'+(d<3?' '+h+' ชม.':''):h+' ชม.'}</span><small>${fd(c.date)}</small></button>`}
+const note=n=>`<button class="n" data-c="${n.color||'y'}" data-a="edit" data-c2="" data-id="${n.id}" onclick="" ><div>${n.pin?'📌 ':''}${E(n.text)}</div>${n.tag?`<span class="tag">${E(n.tag)}</span>`:''}<small>${av(n.by)}${ft(n.up||n.at)}</small></button>`;
+const noteB=n=>note(n).replace('data-a="edit"','data-a="edit" data-k="notes"');
+const idea=i=>`<button class="card i" data-a="edit" data-k="ideas" data-id="${i.id}">${i.img?`<img src="${E(i.img)}" loading="lazy" alt="">`:''}<div><b>${i.pin?'📌 ':''}${E(i.title)}</b><div>${E(i.desc)}</div>${i.tag?`<span class="tag">${E(i.tag)}</span> `:''}${av(i.by)}</div></button>`;
+const tRow=k=>`<div class="row ${k.status=='done'?'done':''}"><button class="ck ${k.status=='done'?'on':''}" data-a="tog" data-id="${k.id}" aria-label="เสร็จ">${k.status=='done'?'✓':''}</button><button class="t" data-a="edit" data-k="tasks" data-id="${k.id}"><b>${E(k.title)}</b><small>${k.due?fd(k.due)+' · ':''}${{todo:'ต้องทำ',doing:'กำลังทำ',done:'เสร็จแล้ว'}[k.status]||''}${k.priority=='h'?' · ❗สำคัญ':''}</small></button>${av(k.owner||k.by)}</div>`;
+const eRow=e=>`<div class="row"><button class="t" data-a="edit" data-k="events" data-id="${e.id}"><b>${E(e.title)}</b><small>${E(e.start||'')}${e.end?'–'+E(e.end):''} ${E(e.place||'')}</small></button>${av(e.by)}</div>`;
+const srt=(a,f)=>[...a].sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||f(x,y));
+
+function vHome(){
+ const t=today(),cds=D.cds.map(c=>({...c,m:new Date(c.date+'T'+(c.time||'00:00')+':00+07:00')})).sort((a,b)=>a.m-b.m);
+ const mine=D.tasks.filter(k=>k.status!='done'&&(k.owner||k.by)==me&&(!k.due||k.due<=t));
+ const ev=D.events.filter(e=>e.date==t);
+ return `<h1>สวัสดี ${E(nm(me))} 👋</h1><p class="sub">${new Date().toLocaleDateString('th-TH',{timeZone:TZ,dateStyle:'full'})}</p>
+ <div class="chips"><button data-a="new" data-c="notes">📝 โน้ต</button><button data-a="new" data-c="tasks">✅ งาน</button><button data-a="new" data-c="events">📅 กิจกรรม</button><button data-a="new" data-c="ideas">💡 ไอเดีย</button></div>
+ ${sec('นับถอยหลัง',cds.length?`<div class="cds">${cds.map(cdv).join('')}</div>`:emp('ยังไม่มีการนับถอยหลัง'),'cds')}
+ ${sec('งานวันนี้ของฉัน',mine.length?mine.map(tRow).join(''):emp('ไม่มีงานค้าง 🎉'))}
+ ${sec('กิจกรรมวันนี้',ev.length?ev.map(eRow).join(''):emp('วันนี้ไม่มีกิจกรรม'))}
+ ${sec('โน้ตล่าสุด',D.notes.length?`<div class="nb">${srt(D.notes,(a,b)=>(b.up||b.at)-(a.up||a.at)).slice(0,4).map(noteB).join('')}</div>`:emp('ยังไม่มีโน้ต'))}
+ ${sec('ไอเดียล่าสุด',D.ideas.length?`<div class="ms">${srt(D.ideas,(a,b)=>b.at-a.at).slice(0,4).map(idea).join('')}</div>`:emp('ยังไม่มีไอเดีย'))}`;
+}
+function vBoard(){return sec('บอร์ดโน้ต',D.notes.length?`<div class="nb">${srt(D.notes,(a,b)=>(b.up||b.at)-(a.up||a.at)).map(noteB).join('')}</div>`:emp('ยังไม่มีโน้ต แตะ ＋ เพิ่ม เพื่อเริ่มติดโน้ตแรก'),'notes')}
+function vIdeas(){return sec('บอร์ดไอเดีย',D.ideas.length?`<div class="ms">${srt(D.ideas,(a,b)=>b.at-a.at).map(idea).join('')}</div>`:emp('ยังไม่มีไอเดีย'),'ideas')}
+function vTasks(){
+ const t=today(),w=ymd(new Date(Date.now()+6*864e5)),g={d:[],w:[],u:[],x:[]};
+ D.tasks.forEach(k=>g[k.status=='done'?'x':!k.due||k.due>w?'u':k.due<=t?'d':'w'].push(k));
+ const L=(a,m)=>a.length?[...a].sort((x,y)=>(x.due||'9').localeCompare(y.due||'9')).map(tRow).join(''):emp(m);
+ return sec('งานวันนี้ (รวมที่เลยกำหนด)',L(g.d,'ไม่มีงานวันนี้'),'tasks')+sec('สัปดาห์นี้',L(g.w,'ไม่มีงาน'))+sec('ถัดไป',L(g.u,'ไม่มีงาน'))+sec('เสร็จแล้ว',L(g.x,'ยังไม่มีงานที่เสร็จ'));
+}
+function dayP(){
+ const k=sel,ev=D.events.filter(x=>x.date==k).sort((a,b)=>(a.start||'').localeCompare(b.start||'')),tk=D.tasks.filter(x=>x.due==k),ua=D.avail.filter(x=>x.date==k);
+ const mm=s=>{const [h,m]=s.split(':');return h*60+ +m},hm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ const B=ua.map(x=>x.allDay?[0,1440]:[mm(x.start||'00:00'),mm(x.end||'23:59')]).sort((a,b)=>a[0]-b[0]),free=[];let p=480;
+ for(const [s,e] of B){const q=Math.min(s,1320);if(q-p>=60)free.push([p,q]);p=Math.max(p,e)}if(1320-p>=60)free.push([p,1320]);
+ const sum=ua.length?'ว่างพร้อมกัน 08:00–22:00: '+(free.map(([a,b])=>hm(a)+'–'+hm(b)).join(', ')||'ไม่มีช่วงว่างพร้อมกัน'):'ทุกคนว่างทั้งวัน ✨';
+ return `<div class="hd"><h2>${fd(k)}</h2><span><button class="add" data-a="new" data-c="events" data-k="date" data-v="${k}">＋ กิจกรรม</button> <button class="add" data-a="new" data-c="avail" data-k="date" data-v="${k}">ไม่ว่าง</button></span></div>
+ <div class="card" style="margin-bottom:10px">${sum}</div>
+ ${ua.map(x=>`<div class="row hi"><button class="t" data-a="edit" data-k="avail" data-id="${x.id}"><b>${E(nm(x.by))} ไม่ว่าง</b><small>${x.allDay?'ทั้งวัน':E(x.start)+'–'+E(x.end)} ${E(x.note||'')}</small></button>${av(x.by)}</div>`).join('')}
+ ${ev.map(eRow).join('')}${tk.map(tRow).join('')}${!ev.length&&!tk.length?emp('ไม่มีรายการในวันนี้'):''}`;
+}
+function vCal(){
+ const [y,m]=cur.split('-').map(Number),f=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,n=new Date(Date.UTC(y,m,0)).getUTCDate();
+ let c='';for(let i=0;i<f;i++)c+='<i></i>';
+ for(let d=1;d<=n;d++){const k=`${cur}-${String(d).padStart(2,'0')}`,e=D.events.some(x=>x.date==k),t=D.tasks.some(x=>x.due==k&&x.status!='done'),a=D.avail.some(x=>x.date==k);
+  c+=`<button class="d${k==sel?' sel':''}${k==today()?' td':''}" data-a="day" data-id="${k}">${d}<s>${e?'<u class="e"></u>':''}${t?'<u class="t"></u>':''}${a?'<u class="a"></u>':''}</s></button>`}
+ return `<div class="cn"><button data-a="mo" data-id="-1" aria-label="ก่อนหน้า">‹</button><h2>${new Date(Date.UTC(y,m-1,1)).toLocaleDateString('th-TH',{month:'long',year:'numeric',timeZone:'UTC'})}</h2><button data-a="mo" data-id="1" aria-label="ถัดไป">›</button></div>
+ <p class="sub" style="text-align:center">🔵 กิจกรรม · 🟢 งานที่ครบกำหนด · 🔴 มีคนไม่ว่าง (ทุกคนว่างเป็นค่าเริ่มต้น)</p>
+ <div class="cal">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<b>${x}</b>`).join('')}${c}</div>${dayP()}`;
+}
+function vProfile(){
+ const ps=[1,2,3,4,5].map(n=>{const p=D.profiles.find(x=>x.slot==n);
+  if(!p)return `<div class="card em">คนที่ ${n}<br>ยังว่าง</div>`;
+  const mine=k=>(k.owner||k.by)==p.id,done=D.tasks.filter(k=>k.status=='done'&&mine(k)).length,open=D.tasks.filter(k=>k.status!='done'&&mine(k)).length;
+  return `<div class="card"><div style="font-size:40px">${E(p.emoji||'🙂')}</div><h2>${E(p.name)}${p.id==me?' (คุณ)':''}</h2><div class="sub">คนที่ ${n}</div><p>${E(p.bio||'')}</p><p>✅ เสร็จ ${done} · 🔧 ค้าง ${open} · 📝 โน้ต ${D.notes.filter(k=>k.by==p.id).length} · 💡 ไอเดีย ${D.ideas.filter(k=>k.by==p.id).length}</p>${p.id==me?'<button class="add" data-a="pedit">แก้ไขโปรไฟล์</button>':''}</div>`});
+ return `<h1>โปรไฟล์เพื่อน</h1><button class="gh" data-a="switch" style="min-height:44px;padding:0 16px;border-radius:22px;margin-bottom:10px">สลับโปรไฟล์</button><div class="sub">ทุกคนดูโปรไฟล์และสิ่งที่กันและกันเขียนได้</div><div class="cds" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${ps.join('')}</div>`;
+}
+const picker=()=>`<h1>เลือกว่าคุณคือใคร</h1><p class="sub">แตะการ์ดของคุณ เครื่องนี้จะจำไว้</p><div class="cds">${D.profiles.map(p=>`<button class="cd" data-a="pick" data-id="${p.id}"><b>${E(p.emoji||'🙂')} ${E(p.name)}</b><small>${p.claimed?'เข้าในชื่อนี้':'ยังว่าง แตะเพื่อตั้งโปรไฟล์'}</small></button>`).join('')}</div>`;
+function pf(slot,v){sheet('โปรไฟล์ของคุณ',T.profile[1],v,async o=>{const {error}=await sb.from('profiles').update({...o,claimed:true}).eq('slot',slot);if(error)throw error;me=slot;localStorage.setItem('hub_me',slot);owner=me==1;await loadAll()})}
+const V={home:vHome,board:vBoard,cal:vCal,tasks:vTasks,ideas:vIdeas,profile:vProfile};
+function render(){
+ if(!sb)return;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id==tab));
+ const ld=loaded.size<7&&!late,np=!me&&loaded.has('profiles');
+ document.querySelector('nav').style.display=ld||np?'none':'';
+ $('#main').innerHTML=ld?'<p class="em">กำลังโหลด…</p>':np?picker():V[tab]();
+}
+const A={
+ pick:i=>{me=+i;localStorage.setItem('hub_me',me);owner=me==1;const p=PF(me);if(!p.claimed)pf(me,p);render()},
+ switch:()=>{localStorage.removeItem('hub_me');me=0;owner=false;render()},
+ pedit:()=>pf(me,PF(me)),
+ tab:i=>{tab=i;render();scrollTo(0,0)},
+ day:i=>{sel=i;render()},
+ mo:i=>{let [y,m]=cur.split('-').map(Number);m+=+i;if(m<1){m=12;y--}if(m>12){m=1;y++}cur=y+'-'+String(m).padStart(2,'0');render()},
+ new:(i,t)=>crud(t.dataset.c,0,t.dataset.k?{[t.dataset.k]:t.dataset.v}:0),
+ edit:(i,t)=>crud(t.dataset.k||t.dataset.c,i),
+ tog:async i=>{const k=D.tasks.find(x=>x.id==i);try{await upd('tasks',i,{status:k.status=='done'?'todo':'done'})}catch(e){toast('อัปเดตไม่สำเร็จ')}}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.id,t)});
+let lt;const sched=()=>{clearTimeout(lt);lt=setTimeout(()=>loadAll().catch(()=>{}),300)};
+async function loadAll(){
+ const [a,b]=await Promise.all([sb.from('items').select('*'),sb.from('profiles').select('*').order('slot')]);
+ if(a.error||b.error)throw a.error||b.error;
+ Object.keys(D).forEach(k=>D[k]=[]);
+ a.data.forEach(r=>{if(D[r.kind])D[r.kind].push({...r.data,_d:r.data,id:r.id,by:r.by,at:Date.parse(r.created_at),up:r.updated_at?Date.parse(r.updated_at):0})});
+ D.profiles=b.data.map(p=>({...p,id:p.slot}));
+ Object.keys(D).forEach(k=>loaded.add(k));render();
+}
+(async()=>{
+ if(!window.supabase||SUPABASE_URL.startsWith('YOUR')){$('#main').innerHTML=emp('ยังไม่ได้ใส่ SUPABASE_URL และ SUPABASE_KEY ในไฟล์ index.html');return}
+ sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);owner=me==1;
+ setTimeout(()=>{if(loaded.size<7){late=true;render();toast('เชื่อมต่อช้า ข้อมูลอาจยังไม่ล่าสุด')}},10000);
+ try{await loadAll()}catch(e){late=true;render();toast('โหลดข้อมูลไม่สำเร็จ: '+(e.message||e))}
+ sb.channel('hub').on('postgres_changes',{event:'*',schema:'public',table:'items'},sched).on('postgres_changes',{event:'*',schema:'public',table:'profiles'},sched).subscribe();
+ setInterval(()=>{if(!document.hidden)loadAll().catch(()=>{})},30000);
+})();
+</script>
+</body>
+</html>
