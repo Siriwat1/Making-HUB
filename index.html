@@ -80,10 +80,10 @@ label input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-l
 <button data-a="tab" data-id="profile"><span>👤</span>โปรไฟล์</button>
 </nav>
 <div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
 <script>
 // ===== ใส่ค่าจาก Supabase ตรงนี้ =====
-const SUPABASE_URL='YOUR_SUPABASE_URL',SUPABASE_KEY='YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL='https://tnelooojrigkehamzzbo.supabase.co',SUPABASE_KEY='sb_publishable_uVcYEuxfENNcBf9rY_F62w_3Ho-ES0N';
 const $=s=>document.querySelector(s),TZ='Asia/Bangkok';
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>d.toLocaleDateString('sv-SE',{timeZone:TZ}),today=()=>ymd(new Date());
@@ -223,7 +223,8 @@ async function loadAll(){
  Object.keys(D).forEach(k=>loaded.add(k));render();
 }
 (async()=>{
- if(!window.supabase||SUPABASE_URL.startsWith('YOUR')){$('#main').innerHTML=emp('ยังไม่ได้ใส่ SUPABASE_URL และ SUPABASE_KEY ในไฟล์ index.html');return}
+ if(SUPABASE_URL.startsWith('YOUR')){$('#main').innerHTML=emp('ไฟล์นี้ยังไม่ได้ใส่ค่า Supabase (ไฟล์รุ่นเก่า) กรุณาอัปโหลดไฟล์ index.html ตัวล่าสุด');return}
+ if(!window.supabase){$('#main').innerHTML=emp('โหลดไลบรารี Supabase ไม่สำเร็จ ลองปิดตัวบล็อกโฆษณา หรือเช็กอินเทอร์เน็ตแล้วรีเฟรช');return}
  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);owner=me==1;
  setTimeout(()=>{if(loaded.size<7){late=true;render();toast('เชื่อมต่อช้า ข้อมูลอาจยังไม่ล่าสุด')}},10000);
  try{await loadAll()}catch(e){late=true;render();toast('โหลดข้อมูลไม่สำเร็จ: '+(e.message||e))}
