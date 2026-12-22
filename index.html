@@ -96,8 +96,8 @@ const fd=d=>d?new Date(d+'T00:00:00+07:00').toLocaleDateString('th-TH',{timeZone
 const ft=t=>new Date(t).toLocaleString('th-TH',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 let fatal='',sb,me=+localStorage.getItem('hub_me')||0,owner=false,names={},tab='home',cur=today().slice(0,7),sel=today(),late=false;
 const D={notes:[],tasks:[],ideas:[],events:[],avail:[],cds:[],profiles:[]},loaded=new Set();
-const EM=['🐱','🐶','🐰','🦊','🐼'],PF=i=>D.profiles.find(p=>p.id==i),emo=i=>{const p=PF(i);return !p?'':p.emoji&&p.emoji!='🙂'?p.emoji:EM[p.slot-1]||'🙂'},nm=i=>PF(i)?.name||names[i]||'เพื่อน';
-const av=i=>{let h=0;for(const c of String(i||''))h=(h*31+c.charCodeAt(0))%360;return `<span class="av" style="background:hsl(${h} 60% 72%)" title="${E(nm(i))}">${E(emo(i)||[...nm(i)][0]||'?')}</span>`};
+const EM=['🐱','🐶','🐰','🦊','🐼'],PF=i=>D.profiles.find(p=>p.id==i),emo=i=>{const p=PF(i);return !p?'':p.emoji&&p.emoji!='🙂'?p.emoji:EM[p.slot-1]||'🙂'},nm=i=>i=='all'?'ทุกคน':i=='teacher'?'อาจารย์':PF(i)?.name||names[i]||'เพื่อน',who=i=>i=='teacher'?'🎓 อาจารย์':i=='all'?'👥 ทุกคน':emo(i)+' '+nm(i);
+const av=i=>{if(i=='all')return '<span class="av" style="background:#cfe3ff" title="ทุกคน">👥</span>';if(i=='teacher')return '<span class="av" style="background:#ffe0a8" title="อาจารย์">🎓</span>';let h=0;for(const c of String(i||''))h=(h*31+c.charCodeAt(0))%360;return `<span class="av" style="background:hsl(${h} 60% 72%)" title="${E(nm(i))}">${E(emo(i)||[...nm(i)][0]||'?')}</span>`};
 const mem=()=>[...new Set([me,...Object.values(D).flat().map(x=>x.by),...D.profiles.map(p=>p.id)].filter(Boolean))];
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)};
 const add=async(c,o)=>{const {error}=await sb.from('items').insert({kind:c,by:me,data:o});if(error)throw error;await loadAll()};
@@ -109,7 +109,7 @@ const sec=(t,b,c,d)=>`<div class="hd"><h2>${t}</h2>${c?`<button class="add" data
 const PR=[['l','ต่ำ'],['m','กลาง'],['h','สูง']];
 const T={
  notes:['โน้ต',[['text','ข้อความ','area'],['cat','หมวดหมู่ (พิมพ์ใหม่หรือเลือก)','text'],['day','วันที่ของโน้ต','date'],['color','สี','sel',[['y','เหลือง'],['l','ม่วง'],['b','ฟ้า'],['g','เขียว'],['p','ชมพู']]],['tag','แท็ก (ไม่บังคับ)','text'],['pin','ปักหมุด','chk']],{color:'y'}],
- tasks:['งาน',()=>[['title','ชื่องาน','text'],['desc','รายละเอียด','area'],['due','กำหนดส่ง','date'],['priority','ความสำคัญ','sel',PR],['status','สถานะ','sel',[['todo','ต้องทำ'],['doing','กำลังทำ'],['done','เสร็จแล้ว']]],['owner','ผู้รับผิดชอบ','sel',mem().map(i=>[i,nm(i)])]],{status:'todo',priority:'m'}],
+ tasks:['งาน',()=>[['title','ชื่องาน','text'],['desc','รายละเอียด','area'],['due','กำหนดส่ง','date'],['priority','ความสำคัญ','sel',PR],['status','สถานะ','sel',[['todo','ต้องทำ'],['doing','กำลังทำ'],['done','เสร็จแล้ว']]],['owner','มอบหมายให้','sel',[['all','👥 ทุกคน'],...mem().map(i=>[i,emo(i)+' '+nm(i)])]],['assigner','ผู้สั่งงาน','sel',[...mem().map(i=>[i,emo(i)+' '+nm(i)]),['teacher','🎓 อาจารย์']]]],{status:'todo',priority:'m'}],
  ideas:['ไอเดีย',[['title','หัวข้อ','text'],['desc','รายละเอียด','area'],['cat','หมวดหมู่ (พิมพ์ใหม่หรือเลือก)','text'],['day','วันที่ของไอเดีย','date'],['img','ลิงก์รูปภาพ (https://…)','url'],['tag','แท็ก / หมวดหมู่','text'],['pin','ปักหมุด','chk']],{}],
  events:['กิจกรรม',[['title','ชื่อกิจกรรม','text'],['date','วันที่','date'],['start','เริ่ม','time'],['end','สิ้นสุด','time'],['place','สถานที่','text'],['desc','รายละเอียด','area']],{}],
  avail:['ช่วงที่ไม่ว่าง',[['date','วันที่','date'],['allDay','ไม่ว่างทั้งวัน','chk'],['start','เริ่ม','time'],['end','สิ้นสุด','time'],['note','เหตุผล / โน้ต','text']],{}],
@@ -135,7 +135,7 @@ function sheet(t,f,v,save,rm){
 }
 function crud(c,id,def){
  const [n,F,d]=T[c],f=typeof F=='function'?F():F,v=id?D[c].find(x=>x.id==id):{...d,...def};
- if(!v)return;if(c=='tasks'&&!id)v.owner=me;if(!id&&(c=='notes'||c=='ideas')&&!v.day)v.day=today();
+ if(!v)return;if(c=='tasks'&&!id){v.owner=me;v.assigner=me}if(c=='tasks'&&id&&!v.assigner)v.assigner=v.by;if(!id&&(c=='notes'||c=='ideas')&&!v.day)v.day=today();
  if(id&&v.by!=me&&!owner&&c!='tasks')return toast('แก้ไขได้เฉพาะเจ้าของรายการหรือแอดมิน');
  sheet((id?'แก้ไข':'เพิ่ม')+n,f,v,o=>id?upd(c,id,o):add(c,o),id&&(v.by==me||owner)?()=>del(c,id):null);
 }
@@ -145,13 +145,13 @@ function cdv(c){const ms=new Date(c.date+'T'+(c.time||'00:00')+':00+07:00')-Date
 const note=n=>`<button class="n" data-c="${n.color||'y'}" data-a="edit" data-c2="" data-id="${n.id}" onclick="" ><div>${n.pin?'📌 ':''}${E(n.text)}</div>${n.cat?`<span class="tag">📁 ${E(n.cat)}</span>`:''}${n.tag?`<span class="tag">${E(n.tag)}</span>`:''}<small>${av(n.by)}${ft(n.up||n.at)}</small></button>`;
 const noteB=n=>note(n).replace('data-a="edit"','data-a="edit" data-k="notes"');
 const idea=i=>`<button class="card i" data-a="edit" data-k="ideas" data-id="${i.id}">${i.img?`<img src="${E(i.img)}" loading="lazy" alt="">`:''}<div><b>${i.pin?'📌 ':''}${E(i.title)}</b><div>${E(i.desc)}</div>${i.cat?`<span class="tag">📁 ${E(i.cat)}</span> `:''}${i.tag?`<span class="tag">${E(i.tag)}</span> `:''}${av(i.by)}</div></button>`;
-const tRow=k=>`<div class="row ${k.status=='done'?'done':''}"><button class="ck ${k.status=='done'?'on':''}" data-a="tog" data-id="${k.id}" aria-label="เสร็จ">${k.status=='done'?'✓':''}</button><button class="t" data-a="edit" data-k="tasks" data-id="${k.id}"><b>${E(k.title)}</b><small>${k.due?fd(k.due)+' · ':''}${{todo:'ต้องทำ',doing:'กำลังทำ',done:'เสร็จแล้ว'}[k.status]||''}${k.priority=='h'?' · ❗สำคัญ':''}</small></button>${av(k.owner||k.by)}</div>`;
+const tRow=k=>`<div class="row ${k.status=='done'?'done':''}"><button class="ck ${k.status=='done'?'on':''}" data-a="tog" data-id="${k.id}" aria-label="เสร็จ">${k.status=='done'?'✓':''}</button><button class="t" data-a="edit" data-k="tasks" data-id="${k.id}"><b>${E(k.title)}</b><small>สั่งโดย ${E(who(k.assigner||k.by))} · ให้ ${E(who(k.owner||k.by))}</small><small>${k.due?fd(k.due)+' · ':''}${{todo:'ต้องทำ',doing:'กำลังทำ',done:'เสร็จแล้ว'}[k.status]||''}${k.priority=='h'?' · ❗สำคัญ':''}</small></button>${av(k.owner||k.by)}</div>`;
 const eRow=e=>`<div class="row"><button class="t" data-a="edit" data-k="events" data-id="${e.id}"><b>${E(e.title)}</b><small>${E(e.start||'')}${e.end?'–'+E(e.end):''} ${E(e.place||'')}</small></button>${av(e.by)}</div>`;
 const srt=(a,f)=>[...a].sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||f(x,y));
 
 function vHome(){
  const t=today(),cds=D.cds.map(c=>({...c,m:new Date(c.date+'T'+(c.time||'00:00')+':00+07:00')})).sort((a,b)=>a.m-b.m);
- const mine=D.tasks.filter(k=>k.status!='done'&&(k.owner||k.by)==me&&(!k.due||k.due<=t));
+ const mine=D.tasks.filter(k=>k.status!='done'&&((k.owner||k.by)==me||k.owner=='all')&&(!k.due||k.due<=t));
  const ev=D.events.filter(e=>e.date==t);
  return `<h1>${E(emo(me)||'👋')} สวัสดี ${E(nm(me))}</h1><div class="chips" style="margin-bottom:8px"><button data-a="pedit">✏️ แก้ไขโปรไฟล์</button><button data-a="switch">🔁 สลับโปรไฟล์</button></div><p class="sub">${new Date().toLocaleDateString('th-TH',{timeZone:TZ,dateStyle:'full'})}</p>
  <div class="chips"><button data-a="new" data-c="notes">📝 โน้ต</button><button data-a="new" data-c="tasks">✅ งาน</button><button data-a="new" data-c="events">📅 กิจกรรม</button><button data-a="new" data-c="ideas">💡 ไอเดีย</button></div>
@@ -208,7 +208,7 @@ function vCal(){
 function vProfile(){
  const ps=[1,2,3,4,5].map(n=>{const p=D.profiles.find(x=>x.slot==n);
   if(!p)return `<div class="card em">คนที่ ${n}<br>ยังว่าง</div>`;
-  const mine=k=>(k.owner||k.by)==p.id,done=D.tasks.filter(k=>k.status=='done'&&mine(k)).length,open=D.tasks.filter(k=>k.status!='done'&&mine(k)).length;
+  const mine=k=>(k.owner||k.by)==p.id||k.owner=='all',done=D.tasks.filter(k=>k.status=='done'&&mine(k)).length,open=D.tasks.filter(k=>k.status!='done'&&mine(k)).length;
   return `<div class="card"><div style="font-size:40px">${E(emo(p.id))}</div><h2>${E(p.name)}${p.id==me?' (คุณ)':''}</h2><div class="sub">คนที่ ${n}</div><p>${E(p.bio||'')}</p><p>✅ เสร็จ ${done} · 🔧 ค้าง ${open} · 📝 โน้ต ${D.notes.filter(k=>k.by==p.id).length} · 💡 ไอเดีย ${D.ideas.filter(k=>k.by==p.id).length}</p>${p.id==me?'<button class="add" data-a="pedit">แก้ไขโปรไฟล์</button>':''}</div>`});
  return `<h1>โปรไฟล์เพื่อน</h1><button class="gh" data-a="switch" style="min-height:44px;padding:0 16px;border-radius:22px;margin-bottom:10px">สลับโปรไฟล์</button><div class="sub">ทุกคนดูโปรไฟล์และสิ่งที่กันและกันเขียนได้</div><div class="cds" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${ps.join('')}</div>`;
 }
