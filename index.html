@@ -67,6 +67,10 @@ label input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-l
 .em{text-align:center;color:var(--mu);padding:22px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
 #toast.on{opacity:1}
+.mx{width:100%;border-collapse:separate;border-spacing:3px;text-align:center;font-size:13px}
+.mx td,.mx th{background:var(--card);border-radius:8px;padding:6px 2px;min-width:40px}
+.mx th{background:none;color:var(--mu);font-weight:600}
+@media(max-width:520px){nav button{font-size:10.5px;padding:0}nav button span{font-size:18px}}
 </style>
 </head>
 <body>
@@ -75,6 +79,7 @@ label input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-l
 <button data-a="tab" data-id="home"><span>🏠</span>หน้าแรก</button>
 <button data-a="tab" data-id="board"><span>📌</span>บอร์ด</button>
 <button data-a="tab" data-id="cal"><span>📅</span>ปฏิทิน</button>
+<button data-a="tab" data-id="week"><span>🗓️</span>สัปดาห์</button>
 <button data-a="tab" data-id="tasks"><span>✅</span>งาน</button>
 <button data-a="tab" data-id="ideas"><span>💡</span>ไอเดีย</button>
 <button data-a="tab" data-id="profile"><span>👤</span>โปรไฟล์</button>
@@ -103,9 +108,9 @@ const sec=(t,b,c,d)=>`<div class="hd"><h2>${t}</h2>${c?`<button class="add" data
 
 const PR=[['l','ต่ำ'],['m','กลาง'],['h','สูง']];
 const T={
- notes:['โน้ต',[['text','ข้อความ','area'],['color','สี','sel',[['y','เหลือง'],['l','ม่วง'],['b','ฟ้า'],['g','เขียว'],['p','ชมพู']]],['tag','แท็ก (ไม่บังคับ)','text'],['pin','ปักหมุด','chk']],{color:'y'}],
+ notes:['โน้ต',[['text','ข้อความ','area'],['cat','หมวดหมู่ (พิมพ์ใหม่หรือเลือก)','text'],['day','วันที่ของโน้ต','date'],['color','สี','sel',[['y','เหลือง'],['l','ม่วง'],['b','ฟ้า'],['g','เขียว'],['p','ชมพู']]],['tag','แท็ก (ไม่บังคับ)','text'],['pin','ปักหมุด','chk']],{color:'y'}],
  tasks:['งาน',()=>[['title','ชื่องาน','text'],['desc','รายละเอียด','area'],['due','กำหนดส่ง','date'],['priority','ความสำคัญ','sel',PR],['status','สถานะ','sel',[['todo','ต้องทำ'],['doing','กำลังทำ'],['done','เสร็จแล้ว']]],['owner','ผู้รับผิดชอบ','sel',mem().map(i=>[i,nm(i)])]],{status:'todo',priority:'m'}],
- ideas:['ไอเดีย',[['title','หัวข้อ','text'],['desc','รายละเอียด','area'],['img','ลิงก์รูปภาพ (https://…)','url'],['tag','แท็ก / หมวดหมู่','text'],['pin','ปักหมุด','chk']],{}],
+ ideas:['ไอเดีย',[['title','หัวข้อ','text'],['desc','รายละเอียด','area'],['cat','หมวดหมู่ (พิมพ์ใหม่หรือเลือก)','text'],['day','วันที่ของไอเดีย','date'],['img','ลิงก์รูปภาพ (https://…)','url'],['tag','แท็ก / หมวดหมู่','text'],['pin','ปักหมุด','chk']],{}],
  events:['กิจกรรม',[['title','ชื่อกิจกรรม','text'],['date','วันที่','date'],['start','เริ่ม','time'],['end','สิ้นสุด','time'],['place','สถานที่','text'],['desc','รายละเอียด','area']],{}],
  avail:['ช่วงที่ไม่ว่าง',[['date','วันที่','date'],['allDay','ไม่ว่างทั้งวัน','chk'],['start','เริ่ม','time'],['end','สิ้นสุด','time'],['note','เหตุผล / โน้ต','text']],{}],
  profile:['โปรไฟล์',[['name','ชื่อที่ใช้','text'],['emoji','อีโมจิอวาตาร์','text'],['bio','แนะนำตัวสั้น ๆ','area']],{}],
@@ -114,8 +119,8 @@ const T={
 
 function sheet(t,f,v,save,rm){
  const s=document.createElement('div');s.className='sh';
- const fl=([n,l,ty,o])=>`<label>${l}${ty=='area'?`<textarea name="${n}" rows="4">${E(v[n])}</textarea>`:ty=='sel'?`<select name="${n}">${o.map(([k,x])=>`<option value="${E(k)}" ${v[n]==k?'selected':''}>${E(x)}</option>`).join('')}</select>`:ty=='chk'?`<input type="checkbox" name="${n}" ${v[n]?'checked':''}>`:`<input name="${n}" type="${ty}" value="${E(v[n])}">`}</label>`;
- s.innerHTML=`<form class="c"><h3>${t}</h3>${f.map(fl).join('')}<div class="r">${rm?'<button type="button" class="dg">ลบ</button>':''}<button type="button" class="gh">ยกเลิก</button><button class="pr">บันทึก</button></div></form>`;
+ const fl=([n,l,ty,o])=>`<label>${l}${ty=='area'?`<textarea name="${n}" rows="4">${E(v[n])}</textarea>`:ty=='sel'?`<select name="${n}">${o.map(([k,x])=>`<option value="${E(k)}" ${v[n]==k?'selected':''}>${E(x)}</option>`).join('')}</select>`:ty=='chk'?`<input type="checkbox" name="${n}" ${v[n]?'checked':''}>`:`<input name="${n}" type="${ty}" value="${E(v[n])}"${n=='cat'?' list="cats"':''}>`}</label>`;
+ s.innerHTML=`<form class="c"><h3>${t}</h3>${f.map(fl).join('')}<datalist id="cats">${cats().map(c=>`<option value="${E(c)}">`).join('')}</datalist><div class="r">${rm?'<button type="button" class="dg">ลบ</button>':''}<button type="button" class="gh">ยกเลิก</button><button class="pr">บันทึก</button></div></form>`;
  const fm=s.firstChild;
  s.onclick=e=>{if(e.target==s)s.remove()};
  fm.querySelector('.gh').onclick=()=>s.remove();
@@ -130,16 +135,16 @@ function sheet(t,f,v,save,rm){
 }
 function crud(c,id,def){
  const [n,F,d]=T[c],f=typeof F=='function'?F():F,v=id?D[c].find(x=>x.id==id):{...d,...def};
- if(!v)return;if(c=='tasks'&&!id)v.owner=me;
+ if(!v)return;if(c=='tasks'&&!id)v.owner=me;if(!id&&(c=='notes'||c=='ideas')&&!v.day)v.day=today();
  if(id&&v.by!=me&&!owner&&c!='tasks')return toast('แก้ไขได้เฉพาะเจ้าของรายการหรือแอดมิน');
  sheet((id?'แก้ไข':'เพิ่ม')+n,f,v,o=>id?upd(c,id,o):add(c,o),id&&(v.by==me||owner)?()=>del(c,id):null);
 }
 
 function cdv(c){const ms=new Date(c.date+'T'+(c.time||'00:00')+':00+07:00')-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
  return `<button class="cd" data-a="edit" data-c="cds" data-id="${c.id}"><b>${E(c.title)}</b><span>${ms<0?'ผ่านไปแล้ว':d>0?d+' วัน'+(d<3?' '+h+' ชม.':''):h+' ชม.'}</span><small>${fd(c.date)}</small></button>`}
-const note=n=>`<button class="n" data-c="${n.color||'y'}" data-a="edit" data-c2="" data-id="${n.id}" onclick="" ><div>${n.pin?'📌 ':''}${E(n.text)}</div>${n.tag?`<span class="tag">${E(n.tag)}</span>`:''}<small>${av(n.by)}${ft(n.up||n.at)}</small></button>`;
+const note=n=>`<button class="n" data-c="${n.color||'y'}" data-a="edit" data-c2="" data-id="${n.id}" onclick="" ><div>${n.pin?'📌 ':''}${E(n.text)}</div>${n.cat?`<span class="tag">📁 ${E(n.cat)}</span>`:''}${n.tag?`<span class="tag">${E(n.tag)}</span>`:''}<small>${av(n.by)}${ft(n.up||n.at)}</small></button>`;
 const noteB=n=>note(n).replace('data-a="edit"','data-a="edit" data-k="notes"');
-const idea=i=>`<button class="card i" data-a="edit" data-k="ideas" data-id="${i.id}">${i.img?`<img src="${E(i.img)}" loading="lazy" alt="">`:''}<div><b>${i.pin?'📌 ':''}${E(i.title)}</b><div>${E(i.desc)}</div>${i.tag?`<span class="tag">${E(i.tag)}</span> `:''}${av(i.by)}</div></button>`;
+const idea=i=>`<button class="card i" data-a="edit" data-k="ideas" data-id="${i.id}">${i.img?`<img src="${E(i.img)}" loading="lazy" alt="">`:''}<div><b>${i.pin?'📌 ':''}${E(i.title)}</b><div>${E(i.desc)}</div>${i.cat?`<span class="tag">📁 ${E(i.cat)}</span> `:''}${i.tag?`<span class="tag">${E(i.tag)}</span> `:''}${av(i.by)}</div></button>`;
 const tRow=k=>`<div class="row ${k.status=='done'?'done':''}"><button class="ck ${k.status=='done'?'on':''}" data-a="tog" data-id="${k.id}" aria-label="เสร็จ">${k.status=='done'?'✓':''}</button><button class="t" data-a="edit" data-k="tasks" data-id="${k.id}"><b>${E(k.title)}</b><small>${k.due?fd(k.due)+' · ':''}${{todo:'ต้องทำ',doing:'กำลังทำ',done:'เสร็จแล้ว'}[k.status]||''}${k.priority=='h'?' · ❗สำคัญ':''}</small></button>${av(k.owner||k.by)}</div>`;
 const eRow=e=>`<div class="row"><button class="t" data-a="edit" data-k="events" data-id="${e.id}"><b>${E(e.title)}</b><small>${E(e.start||'')}${e.end?'–'+E(e.end):''} ${E(e.place||'')}</small></button>${av(e.by)}</div>`;
 const srt=(a,f)=>[...a].sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||f(x,y));
@@ -156,8 +161,24 @@ function vHome(){
  ${sec('โน้ตล่าสุด',D.notes.length?`<div class="nb">${srt(D.notes,(a,b)=>(b.up||b.at)-(a.up||a.at)).slice(0,4).map(noteB).join('')}</div>`:emp('ยังไม่มีโน้ต'))}
  ${sec('ไอเดียล่าสุด',D.ideas.length?`<div class="ms">${srt(D.ideas,(a,b)=>b.at-a.at).slice(0,4).map(idea).join('')}</div>`:emp('ยังไม่มีไอเดีย'))}`;
 }
-function vBoard(){return sec('บอร์ดโน้ต',D.notes.length?`<div class="nb">${srt(D.notes,(a,b)=>(b.up||b.at)-(a.up||a.at)).map(noteB).join('')}</div>`:emp('ยังไม่มีโน้ต แตะ ＋ เพิ่ม เพื่อเริ่มติดโน้ตแรก'),'notes')}
-function vIdeas(){return sec('บอร์ดไอเดีย',D.ideas.length?`<div class="ms">${srt(D.ideas,(a,b)=>b.at-a.at).map(idea).join('')}</div>`:emp('ยังไม่มีไอเดีย'),'ideas')}
+function cats(){return [...new Set([...D.notes,...D.ideas].map(x=>x.cat).filter(Boolean))]}
+const FV={notes:{g:'all',c:''},ideas:{g:'all',c:''}};
+function filt(k){
+ const f=FV[k],cs=[...new Set(D[k].map(x=>x.cat).filter(Boolean))];
+ if(f.c&&!cs.includes(f.c))f.c='';
+ const chip=(a,id,l,on)=>`<button data-a="${a}" data-k="${k}" data-id="${E(id)}"${on?' style="background:var(--l)"':''}>${l}</button>`;
+ return `<div class="chips" style="margin-bottom:6px">${chip('grp','all','ทั้งหมด',f.g=='all')}${chip('grp','cat','แยกตามหมวด',f.g=='cat')}${chip('grp','day','แยกตามวันที่',f.g=='day')}</div>`+(cs.length?`<div class="chips" style="margin-bottom:10px">${chip('fcat','','ทุกหมวด',!f.c)}${cs.map(c=>chip('fcat',c,E(c),f.c==c)).join('')}</div>`:'');
+}
+function grouped(k,card,wrap){
+ const f=FV[k],L=D[k].filter(x=>!f.c||x.cat==f.c);
+ if(!L.length)return emp('ไม่มีรายการ');
+ const key=x=>f.g=='cat'?(x.cat||'ไม่มีหมวด'):f.g=='day'?(x.day||ymd(new Date(x.at))):'';
+ const g={};srt(L,(a,b)=>(b.up||b.at)-(a.up||a.at)).forEach(x=>{const q=key(x);(g[q]=g[q]||[]).push(x)});
+ const ks=Object.keys(g);if(f.g=='day')ks.sort().reverse();
+ return ks.map(c=>(f.g=='all'?'':`<h3 style="margin:14px 0 8px">${f.g=='day'?fd(c):E(c)} <small class="sub">(${g[c].length})</small></h3>`)+`<div class="${wrap}">${g[c].map(card).join('')}</div>`).join('');
+}
+function vBoard(){return sec('บอร์ดโน้ต',filt('notes')+grouped('notes',noteB,'nb'),'notes')}
+function vIdeas(){return sec('บอร์ดไอเดีย',filt('ideas')+grouped('ideas',idea,'ms'),'ideas')}
 function vTasks(){
  const t=today(),w=ymd(new Date(Date.now()+6*864e5)),g={d:[],w:[],u:[],x:[]};
  D.tasks.forEach(k=>g[k.status=='done'?'x':!k.due||k.due>w?'u':k.due<=t?'d':'w'].push(k));
@@ -193,7 +214,40 @@ function vProfile(){
 }
 const picker=()=>`<h1>เลือกว่าคุณคือใคร</h1><p class="sub">แตะการ์ดของคุณ เครื่องนี้จะจำไว้</p><div class="cds">${D.profiles.map(p=>`<button class="cd" data-a="pick" data-id="${p.id}"><b>${E(emo(p.id))} ${E(p.name)}</b><small>${p.claimed?'แตะเพื่อเข้า':'แตะเพื่อเข้า'}</small></button>`).join('')}</div>`;
 function pf(slot,v){sheet('โปรไฟล์ของคุณ',T.profile[1],v,async o=>{const {error}=await sb.from('profiles').update({...o,claimed:true}).eq('slot',slot);if(error)throw error;me=slot;localStorage.setItem('hub_me',slot);owner=me==1;await loadAll()})}
-const V={home:vHome,board:vBoard,cal:vCal,tasks:vTasks,ideas:vIdeas,profile:vProfile};
+let wk=null;
+const addD=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const mon=d=>addD(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7));
+function fw(k){
+ const ua=D.avail.filter(x=>x.date==k);if(!ua.length)return '';
+ const mm=s=>{const [h,m]=(s||'0:0').split(':');return h*60+ +m},hm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ const B=ua.map(x=>x.allDay?[0,1440]:[mm(x.start||'00:00'),mm(x.end||'23:59')]).sort((a,b)=>a[0]-b[0]),F=[];let p=480;
+ for(const [s,e] of B){const q=Math.min(s,1320);if(q-p>=60)F.push([p,q]);p=Math.max(p,e)}if(1320-p>=60)F.push([p,1320]);
+ return 'ว่างพร้อมกัน 08:00–22:00: '+(F.map(([a,b])=>hm(a)+'–'+hm(b)).join(', ')||'ไม่มีช่วงว่างพร้อมกัน');
+}
+function vWeek(){
+ if(!wk)wk=mon(today());
+ const t=today(),days=[0,1,2,3,4,5,6].map(i=>addD(wk,i)),end=days[6],wn=['จ','อ','พ','พฤ','ศ','ส','อา'];
+ const ev=D.events.filter(e=>e.date>=wk&&e.date<=end),tk=D.tasks.filter(k=>k.due>=wk&&k.due<=end);
+ const open=tk.filter(k=>k.status!='done'),done=tk.length-open.length,pct=tk.length?Math.round(done*100/tk.length):0;
+ const od=wk<=t?D.tasks.filter(k=>k.status!='done'&&k.due&&k.due<wk):[];
+ const due=[...od,...open].sort((a,b)=>a.due.localeCompare(b.due));
+ const un=D.avail.filter(x=>x.date>=wk&&x.date<=end);
+ const cell=(p,k)=>{const a=un.filter(x=>x.date==k&&x.by==p.id);return a.length?`<td style="background:var(--p);font-size:11px">${a.some(x=>x.allDay)?'ทั้งวัน':a.map(x=>E(x.start)+'–'+E(x.end)).join('<br>')}</td>`:'<td>✓</td>'};
+ const mx=`<div style="overflow-x:auto"><table class="mx"><tr><th></th>${days.map((k,i)=>`<th>${wn[i]}<br>${+k.slice(8)}</th>`).join('')}</tr>${D.profiles.map(p=>`<tr><th>${E(emo(p.id))}<br><small>${E(p.name)}</small></th>${days.map(k=>cell(p,k)).join('')}</tr>`).join('')}</table></div>`;
+ const dc=days.map((k,i)=>{
+  const e=ev.filter(x=>x.date==k).sort((a,b)=>(a.start||'').localeCompare(b.start||'')),tt=tk.filter(x=>x.due==k),ua=un.filter(x=>x.date==k),f=fw(k);
+  const L=[...e.map(x=>`<div>📅 ${E(x.start||'')} ${E(x.title)} ${E(x.place||'')}</div>`),...tt.map(x=>`<div>${x.status=='done'?'✅':'⬜'} ส่ง: ${E(x.title)} ${av(x.owner||x.by)}</div>`),...ua.map(x=>`<div>🔴 ${E(emo(x.by))} ${E(nm(x.by))} ไม่ว่าง ${x.allDay?'ทั้งวัน':E(x.start)+'–'+E(x.end)}</div>`)];
+  return `<div class="card" data-a="goday" data-id="${k}" style="margin-bottom:10px;cursor:pointer${k==t?';border:2px solid var(--ac)':''}"><b>${wn[i]} ${fd(k)}${k==t?' · วันนี้':''}</b>${L.join('')}${f?`<div class="sub" style="margin:4px 0 0">${f}</div>`:''}${L.length?'':'<div class="sub" style="margin:4px 0 0">ไม่มีรายการ ทุกคนว่าง</div>'}</div>`}).join('');
+ const cd=(n,l)=>`<div class="cd"><span>${n}</span><small>${l}</small></div>`;
+ return `<div class="cn"><button data-a="wkn" data-id="-1" aria-label="สัปดาห์ก่อน">‹</button><h2>${fd(wk)} – ${fd(end)}</h2><button data-a="wkn" data-id="1" aria-label="สัปดาห์ถัดไป">›</button></div>
+ <div class="chips" style="justify-content:center;margin:6px 0 12px"><button data-a="wkt">สัปดาห์นี้</button></div>
+ <div class="cds">${cd(ev.length,'กิจกรรม')}${cd(open.length,'งานที่ต้องส่ง')}${cd(done+'/'+tk.length,'งานเสร็จแล้ว')}${cd(un.length,'ช่วงที่ไม่ว่าง')}</div>
+ <div style="height:10px;border-radius:6px;background:var(--ln);overflow:hidden;margin-top:10px"><div style="width:${pct}%;height:100%;background:var(--ac)"></div></div>
+ ${sec('ต้องส่ง / กำหนดส่ง'+(od.length?` (เลยกำหนด ${od.length})`:''),due.length?due.map(tRow).join(''):emp('ไม่มีงานค้างสัปดาห์นี้ 🎉'))}
+ ${sec('ใครไม่ว่างวันไหน',mx)}
+ ${sec('แผนรายวัน (แตะเพื่อเปิดในปฏิทิน)',dc)}`;
+}
+const V={home:vHome,board:vBoard,cal:vCal,week:vWeek,tasks:vTasks,ideas:vIdeas,profile:vProfile};
 function render(){
  if(!sb)return;
  if(fatal){document.querySelector('nav').style.display='none';$('#main').innerHTML=`<div class="card"><h2>เชื่อมต่อฐานข้อมูลไม่สำเร็จ</h2><p>${E(fatal)}</p><p class="sub">ถ้าข้อความพูดถึง table หรือ schema cache แปลว่ายังไม่ได้รัน setup.sql ใน Supabase หรือรันไม่ผ่าน</p><button class="add" data-a="retry">ลองใหม่</button></div>`;return}
@@ -203,6 +257,11 @@ function render(){
  $('#main').innerHTML=ld?'<p class="em">กำลังโหลด…</p>':np?picker():V[tab]();
 }
 const A={
+ grp:(i,t)=>{FV[t.dataset.k].g=i;render()},
+ fcat:(i,t)=>{FV[t.dataset.k].c=i;render()},
+ wkn:i=>{wk=addD(wk||mon(today()),7*i);render()},
+ wkt:()=>{wk=mon(today());render()},
+ goday:i=>{sel=i;cur=i.slice(0,7);tab='cal';render();scrollTo(0,0)},
  retry:()=>{fatal='';render();loadAll().catch(e=>{fatal=e.message||String(e);render()})},
  pick:i=>{me=+i;localStorage.setItem('hub_me',me);owner=me==1;render()},
  switch:()=>{localStorage.removeItem('hub_me');me=0;owner=false;render()},
