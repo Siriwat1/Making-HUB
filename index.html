@@ -89,10 +89,10 @@ const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const ymd=d=>d.toLocaleDateString('sv-SE',{timeZone:TZ}),today=()=>ymd(new Date());
 const fd=d=>d?new Date(d+'T00:00:00+07:00').toLocaleDateString('th-TH',{timeZone:TZ,day:'numeric',month:'short'}):'';
 const ft=t=>new Date(t).toLocaleString('th-TH',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-let sb,me=+localStorage.getItem('hub_me')||0,owner=false,names={},tab='home',cur=today().slice(0,7),sel=today(),late=false;
+let fatal='',sb,me=+localStorage.getItem('hub_me')||0,owner=false,names={},tab='home',cur=today().slice(0,7),sel=today(),late=false;
 const D={notes:[],tasks:[],ideas:[],events:[],avail:[],cds:[],profiles:[]},loaded=new Set();
-const PF=i=>D.profiles.find(p=>p.id==i),nm=i=>PF(i)?.name||names[i]||'เพื่อน';
-const av=i=>{let h=0;for(const c of i||'')h=(h*31+c.charCodeAt(0))%360;return `<span class="av" style="background:hsl(${h} 60% 72%)" title="${E(nm(i))}">${E(PF(i)?.emoji||[...nm(i)][0]||'?')}</span>`};
+const EM=['🐱','🐶','🐰','🦊','🐼'],PF=i=>D.profiles.find(p=>p.id==i),emo=i=>{const p=PF(i);return !p?'':p.emoji&&p.emoji!='🙂'?p.emoji:EM[p.slot-1]||'🙂'},nm=i=>PF(i)?.name||names[i]||'เพื่อน';
+const av=i=>{let h=0;for(const c of i||'')h=(h*31+c.charCodeAt(0))%360;return `<span class="av" style="background:hsl(${h} 60% 72%)" title="${E(nm(i))}">${E(emo(i)||[...nm(i)][0]||'?')}</span>`};
 const mem=()=>[...new Set([me,...Object.values(D).flat().map(x=>x.by),...D.profiles.map(p=>p.id)].filter(Boolean))];
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)};
 const add=async(c,o)=>{const {error}=await sb.from('items').insert({kind:c,by:me,data:o});if(error)throw error;await loadAll()};
@@ -148,7 +148,7 @@ function vHome(){
  const t=today(),cds=D.cds.map(c=>({...c,m:new Date(c.date+'T'+(c.time||'00:00')+':00+07:00')})).sort((a,b)=>a.m-b.m);
  const mine=D.tasks.filter(k=>k.status!='done'&&(k.owner||k.by)==me&&(!k.due||k.due<=t));
  const ev=D.events.filter(e=>e.date==t);
- return `<h1>สวัสดี ${E(nm(me))} 👋</h1><p class="sub">${new Date().toLocaleDateString('th-TH',{timeZone:TZ,dateStyle:'full'})}</p>
+ return `<h1>${E(emo(me)||'👋')} สวัสดี ${E(nm(me))}</h1><div class="chips" style="margin-bottom:8px"><button data-a="pedit">✏️ แก้ไขโปรไฟล์</button><button data-a="switch">🔁 สลับโปรไฟล์</button></div><p class="sub">${new Date().toLocaleDateString('th-TH',{timeZone:TZ,dateStyle:'full'})}</p>
  <div class="chips"><button data-a="new" data-c="notes">📝 โน้ต</button><button data-a="new" data-c="tasks">✅ งาน</button><button data-a="new" data-c="events">📅 กิจกรรม</button><button data-a="new" data-c="ideas">💡 ไอเดีย</button></div>
  ${sec('นับถอยหลัง',cds.length?`<div class="cds">${cds.map(cdv).join('')}</div>`:emp('ยังไม่มีการนับถอยหลัง'),'cds')}
  ${sec('งานวันนี้ของฉัน',mine.length?mine.map(tRow).join(''):emp('ไม่มีงานค้าง 🎉'))}
@@ -188,21 +188,23 @@ function vProfile(){
  const ps=[1,2,3,4,5].map(n=>{const p=D.profiles.find(x=>x.slot==n);
   if(!p)return `<div class="card em">คนที่ ${n}<br>ยังว่าง</div>`;
   const mine=k=>(k.owner||k.by)==p.id,done=D.tasks.filter(k=>k.status=='done'&&mine(k)).length,open=D.tasks.filter(k=>k.status!='done'&&mine(k)).length;
-  return `<div class="card"><div style="font-size:40px">${E(p.emoji||'🙂')}</div><h2>${E(p.name)}${p.id==me?' (คุณ)':''}</h2><div class="sub">คนที่ ${n}</div><p>${E(p.bio||'')}</p><p>✅ เสร็จ ${done} · 🔧 ค้าง ${open} · 📝 โน้ต ${D.notes.filter(k=>k.by==p.id).length} · 💡 ไอเดีย ${D.ideas.filter(k=>k.by==p.id).length}</p>${p.id==me?'<button class="add" data-a="pedit">แก้ไขโปรไฟล์</button>':''}</div>`});
+  return `<div class="card"><div style="font-size:40px">${E(emo(p.id))}</div><h2>${E(p.name)}${p.id==me?' (คุณ)':''}</h2><div class="sub">คนที่ ${n}</div><p>${E(p.bio||'')}</p><p>✅ เสร็จ ${done} · 🔧 ค้าง ${open} · 📝 โน้ต ${D.notes.filter(k=>k.by==p.id).length} · 💡 ไอเดีย ${D.ideas.filter(k=>k.by==p.id).length}</p>${p.id==me?'<button class="add" data-a="pedit">แก้ไขโปรไฟล์</button>':''}</div>`});
  return `<h1>โปรไฟล์เพื่อน</h1><button class="gh" data-a="switch" style="min-height:44px;padding:0 16px;border-radius:22px;margin-bottom:10px">สลับโปรไฟล์</button><div class="sub">ทุกคนดูโปรไฟล์และสิ่งที่กันและกันเขียนได้</div><div class="cds" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${ps.join('')}</div>`;
 }
-const picker=()=>`<h1>เลือกว่าคุณคือใคร</h1><p class="sub">แตะการ์ดของคุณ เครื่องนี้จะจำไว้</p><div class="cds">${D.profiles.map(p=>`<button class="cd" data-a="pick" data-id="${p.id}"><b>${E(p.emoji||'🙂')} ${E(p.name)}</b><small>${p.claimed?'เข้าในชื่อนี้':'ยังว่าง แตะเพื่อตั้งโปรไฟล์'}</small></button>`).join('')}</div>`;
+const picker=()=>`<h1>เลือกว่าคุณคือใคร</h1><p class="sub">แตะการ์ดของคุณ เครื่องนี้จะจำไว้</p><div class="cds">${D.profiles.map(p=>`<button class="cd" data-a="pick" data-id="${p.id}"><b>${E(emo(p.id))} ${E(p.name)}</b><small>${p.claimed?'แตะเพื่อเข้า':'แตะเพื่อเข้า'}</small></button>`).join('')}</div>`;
 function pf(slot,v){sheet('โปรไฟล์ของคุณ',T.profile[1],v,async o=>{const {error}=await sb.from('profiles').update({...o,claimed:true}).eq('slot',slot);if(error)throw error;me=slot;localStorage.setItem('hub_me',slot);owner=me==1;await loadAll()})}
 const V={home:vHome,board:vBoard,cal:vCal,tasks:vTasks,ideas:vIdeas,profile:vProfile};
 function render(){
  if(!sb)return;
+ if(fatal){document.querySelector('nav').style.display='none';$('#main').innerHTML=`<div class="card"><h2>เชื่อมต่อฐานข้อมูลไม่สำเร็จ</h2><p>${E(fatal)}</p><p class="sub">ถ้าข้อความพูดถึง table หรือ schema cache แปลว่ายังไม่ได้รัน setup.sql ใน Supabase หรือรันไม่ผ่าน</p><button class="add" data-a="retry">ลองใหม่</button></div>`;return}
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id==tab));
  const ld=loaded.size<7&&!late,np=!me&&loaded.has('profiles');
  document.querySelector('nav').style.display=ld||np?'none':'';
  $('#main').innerHTML=ld?'<p class="em">กำลังโหลด…</p>':np?picker():V[tab]();
 }
 const A={
- pick:i=>{me=+i;localStorage.setItem('hub_me',me);owner=me==1;const p=PF(me);if(!p.claimed)pf(me,p);render()},
+ retry:()=>{fatal='';render();loadAll().catch(e=>{fatal=e.message||String(e);render()})},
+ pick:i=>{me=+i;localStorage.setItem('hub_me',me);owner=me==1;render()},
  switch:()=>{localStorage.removeItem('hub_me');me=0;owner=false;render()},
  pedit:()=>pf(me,PF(me)),
  tab:i=>{tab=i;render();scrollTo(0,0)},
@@ -219,15 +221,18 @@ async function loadAll(){
  if(a.error||b.error)throw a.error||b.error;
  Object.keys(D).forEach(k=>D[k]=[]);
  a.data.forEach(r=>{if(D[r.kind])D[r.kind].push({...r.data,_d:r.data,id:r.id,by:r.by,at:Date.parse(r.created_at),up:r.updated_at?Date.parse(r.updated_at):0})});
- D.profiles=b.data.map(p=>({...p,id:p.slot}));
- Object.keys(D).forEach(k=>loaded.add(k));render();
+ let pr=b.data;
+ if(!pr.length){await sb.from('profiles').insert([1,2,3,4,5].map(n=>({slot:n,name:'คนที่ '+n})));const r=await sb.from('profiles').select('*').order('slot');if(r.error)throw r.error;pr=r.data||[]}
+ D.profiles=pr.map(p=>({...p,id:p.slot}));
+ Object.keys(D).forEach(k=>loaded.add(k));fatal='';render();
 }
 (async()=>{
+ if(window.top!==window){$('#main').innerHTML=emp('หน้านี้เป็นตัวอย่างในแชต เชื่อมฐานข้อมูลไม่ได้ กรุณาเปิดผ่านลิงก์เว็บจริง (github.io)');return}
  if(SUPABASE_URL.startsWith('YOUR')){$('#main').innerHTML=emp('ไฟล์นี้ยังไม่ได้ใส่ค่า Supabase (ไฟล์รุ่นเก่า) กรุณาอัปโหลดไฟล์ index.html ตัวล่าสุด');return}
  if(!window.supabase){$('#main').innerHTML=emp('โหลดไลบรารี Supabase ไม่สำเร็จ ลองปิดตัวบล็อกโฆษณา หรือเช็กอินเทอร์เน็ตแล้วรีเฟรช');return}
  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);owner=me==1;
  setTimeout(()=>{if(loaded.size<7){late=true;render();toast('เชื่อมต่อช้า ข้อมูลอาจยังไม่ล่าสุด')}},10000);
- try{await loadAll()}catch(e){late=true;render();toast('โหลดข้อมูลไม่สำเร็จ: '+(e.message||e))}
+ try{await loadAll()}catch(e){fatal=e.message||String(e);render()}
  sb.channel('hub').on('postgres_changes',{event:'*',schema:'public',table:'items'},sched).on('postgres_changes',{event:'*',schema:'public',table:'profiles'},sched).subscribe();
  setInterval(()=>{if(!document.hidden)loadAll().catch(()=>{})},30000);
 })();
