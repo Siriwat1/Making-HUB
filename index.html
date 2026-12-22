@@ -155,7 +155,7 @@ function vHome(){
  const ev=D.events.filter(e=>e.date==t);
  return `<h1>${E(emo(me)||'👋')} สวัสดี ${E(nm(me))}</h1><div class="chips" style="margin-bottom:8px"><button data-a="pedit">✏️ แก้ไขโปรไฟล์</button><button data-a="switch">🔁 สลับโปรไฟล์</button></div><p class="sub">${new Date().toLocaleDateString('th-TH',{timeZone:TZ,dateStyle:'full'})}</p>
  <div class="chips"><button data-a="new" data-c="notes">📝 โน้ต</button><button data-a="new" data-c="tasks">✅ งาน</button><button data-a="new" data-c="events">📅 กิจกรรม</button><button data-a="new" data-c="ideas">💡 ไอเดีย</button></div>
- ${sec('นับถอยหลัง',cds.length?`<div class="cds">${cds.map(cdv).join('')}</div>`:emp('ยังไม่มีการนับถอยหลัง'),'cds')}
+ ${bkBanner()}${sec('นับถอยหลัง',cds.length?`<div class="cds">${cds.map(cdv).join('')}</div>`:emp('ยังไม่มีการนับถอยหลัง'),'cds')}
  ${sec('งานวันนี้ของฉัน',mine.length?mine.map(tRow).join(''):emp('ไม่มีงานค้าง 🎉'))}
  ${sec('กิจกรรมวันนี้',ev.length?ev.map(eRow).join(''):emp('วันนี้ไม่มีกิจกรรม'))}
  ${sec('โน้ตล่าสุด',D.notes.length?`<div class="nb">${srt(D.notes,(a,b)=>(b.up||b.at)-(a.up||a.at)).slice(0,4).map(noteB).join('')}</div>`:emp('ยังไม่มีโน้ต'))}
@@ -210,7 +210,7 @@ function vProfile(){
   if(!p)return `<div class="card em">คนที่ ${n}<br>ยังว่าง</div>`;
   const mine=k=>(k.owner||k.by)==p.id||k.owner=='all',done=D.tasks.filter(k=>k.status=='done'&&mine(k)).length,open=D.tasks.filter(k=>k.status!='done'&&mine(k)).length;
   return `<div class="card"><div style="font-size:40px">${E(emo(p.id))}</div><h2>${E(p.name)}${p.id==me?' (คุณ)':''}</h2><div class="sub">คนที่ ${n}</div><p>${E(p.bio||'')}</p><p>✅ เสร็จ ${done} · 🔧 ค้าง ${open} · 📝 โน้ต ${D.notes.filter(k=>k.by==p.id).length} · 💡 ไอเดีย ${D.ideas.filter(k=>k.by==p.id).length}</p>${p.id==me?'<button class="add" data-a="pedit">แก้ไขโปรไฟล์</button>':''}</div>`});
- return `<h1>โปรไฟล์เพื่อน</h1><button class="gh" data-a="switch" style="min-height:44px;padding:0 16px;border-radius:22px;margin-bottom:10px">สลับโปรไฟล์</button><div class="sub">ทุกคนดูโปรไฟล์และสิ่งที่กันและกันเขียนได้</div><div class="cds" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${ps.join('')}</div>`;
+ return `<h1>โปรไฟล์เพื่อน</h1><button class="gh" data-a="switch" style="min-height:44px;padding:0 16px;border-radius:22px;margin-bottom:10px">สลับโปรไฟล์</button><div class="sub">ทุกคนดูโปรไฟล์และสิ่งที่กันและกันเขียนได้</div><div class="cds" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${ps.join('')}</div>${bkSection()}`;
 }
 const picker=()=>`<h1>เลือกว่าคุณคือใคร</h1><p class="sub">แตะการ์ดของคุณ เครื่องนี้จะจำไว้</p><div class="cds">${D.profiles.map(p=>`<button class="cd" data-a="pick" data-id="${p.id}"><b>${E(emo(p.id))} ${E(p.name)}</b><small>${p.claimed?'แตะเพื่อเข้า':'แตะเพื่อเข้า'}</small></button>`).join('')}</div>`;
 function pf(slot,v){sheet('โปรไฟล์ของคุณ',T.profile[1],v,async o=>{const {error}=await sb.from('profiles').update({...o,claimed:true}).eq('slot',slot);if(error)throw error;me=slot;localStorage.setItem('hub_me',slot);owner=me==1;await loadAll()})}
@@ -262,6 +262,8 @@ const A={
  wkn:i=>{wk=addD(wk||mon(today()),7*i);render()},
  wkt:()=>{wk=mon(today());render()},
  goday:i=>{sel=i;cur=i.slice(0,7);tab='cal';render();scrollTo(0,0)},
+ export:()=>doExport(),
+ pickfile:()=>$('#rf').click(),
  retry:()=>{fatal='';render();loadAll().catch(e=>{fatal=e.message||String(e);render()})},
  pick:i=>{me=+i;localStorage.setItem('hub_me',me);owner=me==1;render()},
  switch:()=>{localStorage.removeItem('hub_me');me=0;owner=false;render()},
@@ -274,9 +276,45 @@ const A={
  tog:async i=>{const k=D.tasks.find(x=>x.id==i);try{await upd('tasks',i,{status:k.status=='done'?'todo':'done'})}catch(e){toast('อัปเดตไม่สำเร็จ')}}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.id,t)});
+async function fetchAll(t,ord){let all=[],from=0;for(;;){let q=sb.from(t).select('*');(ord||[]).forEach(o=>{q=q.order(o)});const {data,error}=await q.range(from,from+999);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<1000)break;from+=1000}return all}
+const bkTime=()=>{try{return +localStorage.getItem('hub_bk')||0}catch{return 0}};
+function bkBanner(){const b=bkTime(),d=Math.floor((Date.now()-b)/864e5);return b&&d<14?'':`<div class="card hi" style="margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>💾 ${b?'ผ่านมา '+d+' วันแล้วที่ยังไม่ได้สำรองข้อมูลจากเครื่องนี้':'ยังไม่เคยสำรองข้อมูลจากเครื่องนี้'}</span><button class="add" data-a="export">สำรองเลย</button></div>`}
+function bkSection(){const b=bkTime();return `<div class="hd"><h2>สำรองและกู้คืนข้อมูล</h2></div><div class="card"><p class="sub">สำรองล่าสุดจากเครื่องนี้: ${b?ft(b):'ยังไม่เคย'}<br>ข้อมูลทั้งหมดของกลุ่ม (โน้ต งาน ไอเดีย กิจกรรม เวลาไม่ว่าง นับถอยหลัง โปรไฟล์) จะถูกบันทึกเป็นไฟล์เดียว เก็บไว้ในแอปไฟล์หรือ iCloud ได้</p><div class="r" style="justify-content:flex-start;flex-wrap:wrap"><button class="pr" data-a="export">⬇️ ดาวน์โหลดข้อมูลสำรอง</button><button class="gh" data-a="pickfile">⬆️ กู้คืนจากไฟล์</button></div><input type="file" id="rf" accept=".json,application/json" hidden></div>`}
+async function doExport(){
+ try{
+  const [it,pr]=await Promise.all([fetchAll('items',['created_at','id']),fetchAll('profiles',['slot'])]);
+  const blob=new Blob([JSON.stringify({app:'studio-hub',version:1,exported_at:new Date().toISOString(),profiles:pr,items:it},null,1)],{type:'application/json'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='studio-hub-backup-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  try{localStorage.setItem('hub_bk',Date.now())}catch{}
+  toast('ดาวน์โหลดไฟล์สำรองแล้ว ('+it.length+' รายการ)');render();
+ }catch(e){toast('สำรองข้อมูลไม่สำเร็จ: '+(e.message||e))}
+}
+async function applyRestore(j){
+ const pr=j.profiles.map(p=>({slot:p.slot,name:p.name,emoji:p.emoji,bio:p.bio,claimed:!!p.claimed}));
+ let r=await sb.from('profiles').upsert(pr,{onConflict:'slot'});if(r.error)throw r.error;
+ const ok=['notes','tasks','ideas','events','avail','cds'];
+ const it=j.items.filter(x=>x&&x.id&&ok.includes(x.kind)).map(x=>({id:x.id,kind:x.kind,by:x.by,data:x.data||{},created_at:x.created_at,updated_at:x.updated_at||null}));
+ for(let i=0;i<it.length;i+=200){r=await sb.from('items').upsert(it.slice(i,i+200),{onConflict:'id'});if(r.error)throw r.error}
+ await loadAll();return it.length;
+}
+function askRestore(j){
+ const s=document.createElement('div');s.className='sh';
+ s.innerHTML=`<div class="c"><h3>กู้คืนข้อมูลจากไฟล์สำรอง</h3><p>ไฟล์นี้มี ${j.items.length} รายการ และ ${j.profiles.length} โปรไฟล์ (สำรองเมื่อ ${j.exported_at?ft(j.exported_at):'ไม่ทราบ'})</p><p class="sub">รายการที่ยังไม่มีจะถูกเพิ่มกลับมา รายการที่มีอยู่แล้วจะถูกแทนด้วยเวอร์ชันในไฟล์ ระบบจะไม่ลบอะไรที่มีอยู่ตอนนี้</p><div class="r"><button type="button" class="gh">ยกเลิก</button><button type="button" class="pr">กู้คืนเลย</button></div></div>`;
+ s.onclick=e=>{if(e.target==s)s.remove()};
+ s.querySelector('.gh').onclick=()=>s.remove();
+ s.querySelector('.pr').onclick=async()=>{try{const n=await applyRestore(j);s.remove();toast('กู้คืนแล้ว '+n+' รายการ')}catch(e){toast('กู้คืนไม่สำเร็จ: '+(e.message||e))}};
+ document.body.append(s);
+}
+async function readRestore(f,inp){
+ try{const j=JSON.parse(await f.text());inp.value='';
+  if(j.app!='studio-hub'||!Array.isArray(j.items)||!Array.isArray(j.profiles))throw new Error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Studio Hub');
+  askRestore(j);
+ }catch(e){inp.value='';toast('อ่านไฟล์ไม่ได้: '+(e.message||e))}
+}
+document.addEventListener('change',e=>{if(e.target.id=='rf'&&e.target.files[0])readRestore(e.target.files[0],e.target)});
 let lt;const sched=()=>{clearTimeout(lt);lt=setTimeout(()=>loadAll().catch(()=>{}),300)};
 async function loadAll(){
- const [a,b]=await Promise.all([sb.from('items').select('*'),sb.from('profiles').select('*').order('slot')]);
+ const [ai,b0]=await Promise.all([fetchAll('items',['created_at','id']),fetchAll('profiles',['slot'])]);const a={data:ai},b={data:b0};
  if(a.error||b.error)throw a.error||b.error;
  Object.keys(D).forEach(k=>D[k]=[]);
  a.data.forEach(r=>{if(D[r.kind])D[r.kind].push({...r.data,_d:r.data,id:r.id,by:r.by,at:Date.parse(r.created_at),up:r.updated_at?Date.parse(r.updated_at):0})});
@@ -293,7 +331,7 @@ async function loadAll(){
  setTimeout(()=>{if(loaded.size<7){late=true;render();toast('เชื่อมต่อช้า ข้อมูลอาจยังไม่ล่าสุด')}},10000);
  try{await loadAll()}catch(e){fatal=e.message||String(e);render()}
  sb.channel('hub').on('postgres_changes',{event:'*',schema:'public',table:'items'},sched).on('postgres_changes',{event:'*',schema:'public',table:'profiles'},sched).subscribe();
- setInterval(()=>{if(!document.hidden)loadAll().catch(()=>{})},30000);
+ setInterval(()=>{if(!document.hidden)loadAll().catch(()=>{})},120000);
 })();
 </script>
 </body>
