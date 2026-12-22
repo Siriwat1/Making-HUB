@@ -92,7 +92,7 @@ const ft=t=>new Date(t).toLocaleString('th-TH',{timeZone:TZ,day:'numeric',month:
 let fatal='',sb,me=+localStorage.getItem('hub_me')||0,owner=false,names={},tab='home',cur=today().slice(0,7),sel=today(),late=false;
 const D={notes:[],tasks:[],ideas:[],events:[],avail:[],cds:[],profiles:[]},loaded=new Set();
 const EM=['🐱','🐶','🐰','🦊','🐼'],PF=i=>D.profiles.find(p=>p.id==i),emo=i=>{const p=PF(i);return !p?'':p.emoji&&p.emoji!='🙂'?p.emoji:EM[p.slot-1]||'🙂'},nm=i=>PF(i)?.name||names[i]||'เพื่อน';
-const av=i=>{let h=0;for(const c of i||'')h=(h*31+c.charCodeAt(0))%360;return `<span class="av" style="background:hsl(${h} 60% 72%)" title="${E(nm(i))}">${E(emo(i)||[...nm(i)][0]||'?')}</span>`};
+const av=i=>{let h=0;for(const c of String(i||''))h=(h*31+c.charCodeAt(0))%360;return `<span class="av" style="background:hsl(${h} 60% 72%)" title="${E(nm(i))}">${E(emo(i)||[...nm(i)][0]||'?')}</span>`};
 const mem=()=>[...new Set([me,...Object.values(D).flat().map(x=>x.by),...D.profiles.map(p=>p.id)].filter(Boolean))];
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)};
 const add=async(c,o)=>{const {error}=await sb.from('items').insert({kind:c,by:me,data:o});if(error)throw error;await loadAll()};
